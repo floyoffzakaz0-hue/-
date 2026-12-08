@@ -51,10 +51,12 @@ try {
 
 $walletDate = (string)($wallet['daily_date'] ?? '');
 $dailyClicks = ($walletDate === date('Y-m-d')) ? (int)$wallet['daily_clicks'] : 0;
+$clickerBaseUrl = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/clicker/index.php')), '/');
+if ($clickerBaseUrl === '.') $clickerBaseUrl = '';
 
 require_once $projectRoot . '/include/header.php';
 ?>
-<link rel="stylesheet" href="/clicker/assets/css/clicker.css?v=1.0.0">
+<link rel="stylesheet" href="<?= htmlspecialchars($clickerBaseUrl . '/clicker.css?v=2.0.0', ENT_QUOTES, 'UTF-8') ?>">
 <main class="container main aw-clicker" id="awClicker"
       data-csrf="<?= htmlspecialchars($_SESSION['clicker_csrf'], ENT_QUOTES, 'UTF-8') ?>"
       data-api="/clicker/api/click.php">
@@ -66,17 +68,14 @@ require_once $projectRoot . '/include/header.php';
         <div>
             <div class="ck-kicker"><span class="ck-kicker-dot"></span> AURAWIN MINI GAME</div>
             <h1>GOLD <span>CLICKER</span></h1>
-            <p>Зарабатывай голду, нажимая на робота. Каждый клик приближает тебя к цели.</p>
+            <p>Познакомься с роботом AURAWIN — нажимай, собирай голду и смотри, как он реагирует.</p>
         </div>
-        <div class="ck-heading-tag"><i></i> CLICK • EARN • REPEAT</div>
+        <div class="ck-heading-tag"><i></i> CLICK <span>•</span> EARN <span>•</span> REPEAT</div>
     </section>
 
-    <section class="ck-dashboard">
+    <section class="ck-dashboard" aria-label="Статистика кликера">
         <div class="ck-balance-card">
-            <div class="ck-balance-top">
-                <span>ТВОЙ БАЛАНС КЛИКЕРА</span>
-                <span class="ck-live"><i></i> LIVE</span>
-            </div>
+            <div class="ck-balance-top"><span>ТВОЙ БАЛАНС КЛИКЕРА</span><span class="ck-live"><i></i> LIVE</span></div>
             <div class="ck-balance-value"><span id="ckBalance"><?= number_format((float)$wallet['balance'], 2, '.', ' ') ?></span><small>G</small></div>
             <div class="ck-balance-bottom">
                 <span><b id="ckToday"><?= number_format($dailyClicks, 0, '.', ' ') ?></b> кликов сегодня</span>
@@ -85,16 +84,12 @@ require_once $projectRoot . '/include/header.php';
             <div class="ck-balance-glow"></div>
         </div>
         <div class="ck-stat-card">
-            <span class="ck-stat-icon">↗</span>
-            <span class="ck-stat-label">ВСЕГО КЛИКОВ</span>
-            <b id="ckTotal"><?= number_format((int)$wallet['total_clicks'], 0, '.', ' ') ?></b>
-            <small>Твоя активность</small>
+            <span class="ck-stat-icon">↗</span><span class="ck-stat-label">ВСЕГО КЛИКОВ</span>
+            <b id="ckTotal"><?= number_format((int)$wallet['total_clicks'], 0, '.', ' ') ?></b><small>Твоя активность</small>
         </div>
         <div class="ck-stat-card">
-            <span class="ck-stat-icon ck-stat-red">ϟ</span>
-            <span class="ck-stat-label">НАГРАДА</span>
-            <b>0.01 <em>G</em></b>
-            <small>За каждое нажатие</small>
+            <span class="ck-stat-icon ck-stat-gold">✦</span><span class="ck-stat-label">НАГРАДА</span>
+            <b>0.01 <em>G</em></b><small>За каждое нажатие</small>
         </div>
     </section>
 
@@ -104,28 +99,30 @@ require_once $projectRoot . '/include/header.php';
                 <div><span class="ck-game-status"></span> ТРЕНИРОВОЧНАЯ ЗОНА</div>
                 <div class="ck-combo" id="ckCombo">COMBO <b>x1</b></div>
             </div>
-            <div class="ck-scene" id="ckScene">
-                <div class="ck-scene-grid"></div>
-                <div class="ck-scene-scan"></div>
-                <div class="ck-scene-light ck-light-one"></div>
-                <div class="ck-scene-light ck-light-two"></div>
-                <div class="ck-scene-building ck-building-left"></div>
-                <div class="ck-scene-building ck-building-right"></div>
-                <div class="ck-scene-floor"></div>
-                <div class="ck-floor-ring ck-ring-one"></div>
-                <div class="ck-floor-ring ck-ring-two"></div>
-                <div class="ck-robot-wrap" id="ckRobotWrap">
-                    <div class="ck-robot-shadow"></div>
-                    <?php readfile(__DIR__ . '/assets/images/robot.svg'); ?>
-                    <div class="ck-robot-aura"></div>
+            <div class="ck-scene" id="ckScene" aria-label="Игровая сцена">
+                <div class="ck-scene-stars" aria-hidden="true"></div>
+                <div class="ck-scene-grid" aria-hidden="true"></div>
+                <div class="ck-scene-scan" aria-hidden="true"></div>
+                <div class="ck-scene-light ck-light-one" aria-hidden="true"></div>
+                <div class="ck-scene-light ck-light-two" aria-hidden="true"></div>
+                <div class="ck-scene-building ck-building-left" aria-hidden="true"></div>
+                <div class="ck-scene-building ck-building-right" aria-hidden="true"></div>
+                <div class="ck-scene-floor" aria-hidden="true"></div>
+                <div class="ck-floor-ring ck-ring-one" aria-hidden="true"></div>
+                <div class="ck-floor-ring ck-ring-two" aria-hidden="true"></div>
+                <div class="ck-robot-wrap" id="ckRobotWrap" role="button" tabindex="0" aria-label="Нажми на робота, чтобы получить награду">
+                    <div class="ck-robot-shadow" aria-hidden="true"></div>
+                    <img id="ckRobot" class="ck-robot" src="<?= htmlspecialchars($clickerBaseUrl . '/robot.png', ENT_QUOTES, 'UTF-8') ?>" alt="Робот AURAWIN" draggable="false" fetchpriority="high">
+                    <div class="ck-robot-aura" aria-hidden="true"></div>
                 </div>
+                <div class="ck-robot-emote" id="ckEmote" aria-hidden="true"></div>
                 <div class="ck-scene-caption"><span>UNIT-01</span><i></i><span>READY FOR ACTION</span></div>
-                <div class="ck-click-hint" id="ckHint"><span class="ck-hint-mouse">⌁</span><b>НАЖМИ НА РОБОТА</b><small>Каждое нажатие приносит голду</small></div>
-                <div class="ck-hit-flash" id="ckHitFlash"></div>
-                <div class="ck-fx-layer" id="ckFxLayer"></div>
+                <div class="ck-click-hint" id="ckHint"><span class="ck-hint-mouse">✦</span><b>НАЖМИ НА РОБОТА</b><small>Он уже ждёт тебя</small></div>
+                <div class="ck-hit-flash" id="ckHitFlash" aria-hidden="true"></div>
+                <div class="ck-fx-layer" id="ckFxLayer" aria-hidden="true"></div>
             </div>
             <div class="ck-game-footer">
-                <div class="ck-game-tip"><span class="ck-tip-icon">!</span><span>Нажимай на робота — он реагирует на каждое касание</span></div>
+                <div class="ck-game-tip"><span class="ck-tip-icon">✦</span><span>Нажми или коснись робота — он ответит на каждое касание</span></div>
                 <div class="ck-tap-counter"><span>КЛИКИ</span><b id="ckSessionClicks">0</b></div>
             </div>
         </div>
@@ -141,20 +138,18 @@ require_once $projectRoot . '/include/header.php';
                 <small class="ck-progress-note">Цель: 30 кликов за день</small>
             </div>
             <div class="ck-side-card ck-controls-card">
-                <div class="ck-side-title"><span>02</span> УПРАВЛЕНИЕ</div>
+                <div class="ck-side-title"><span>02</span> НАГРАДА</div>
                 <div class="ck-control-row"><span><i class="ck-control-dot"></i> Сила клика</span><b>+0.01 G</b></div>
                 <div class="ck-control-row"><span><i class="ck-control-dot ck-dot-muted"></i> Улучшения</span><em>СКОРО</em></div>
                 <div class="ck-control-row"><span><i class="ck-control-dot ck-dot-muted"></i> Автоклик</span><em>СКОРО</em></div>
-                <div class="ck-side-note">Новые возможности появятся в следующих обновлениях.</div>
+                <div class="ck-side-note">Клики и баланс сохраняются на сервере.</div>
             </div>
             <div class="ck-side-card ck-help-card">
-                <div class="ck-help-mark">?</div>
-                <div><b>Как это работает?</b><p>Кликай по роботу. Награда и статистика сохраняются на сервере.</p></div>
+                <div class="ck-help-mark">?</div><div><b>Как это работает?</b><p>Кликай по роботу. Награда и статистика сохраняются на сервере.</p></div>
             </div>
         </aside>
     </section>
-
     <div class="ck-bottom-note"><span></span> AURAWIN <b>GOLD CLICKER</b><span></span></div>
 </main>
-<script src="/clicker/assets/js/clicker.js?v=1.0.0" defer></script>
+<script src="<?= htmlspecialchars($clickerBaseUrl . '/clicker.js?v=2.0.0', ENT_QUOTES, 'UTF-8') ?>" defer></script>
 <?php require_once $projectRoot . '/include/footer.php'; ?>
